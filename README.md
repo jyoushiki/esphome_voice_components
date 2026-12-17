@@ -15,7 +15,7 @@ adding another downloader.
 
 ```yaml
 external_components:
-  - source: github://jyoushiki/esphome-waveshare-voice-components@main
+  - source: github://jyoushiki/esphome_voice_components@main
     components: [runtime_wake_words]
 
 http_request:
