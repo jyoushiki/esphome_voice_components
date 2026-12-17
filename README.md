@@ -80,9 +80,10 @@ The device saves each model's name, manifest URL, and optional hash, along with
 the selected slot. The model files stay in RAM until the next reboot so you
 can switch between loaded models without downloading them again.
 
-After a restart, the device downloads the selected model again. If the server
-is down, the custom wake word is unavailable. The device waits 30 seconds
-between attempts and downloads other saved models when you select them.
+After a restart, the device waits for the network and downloads the selected
+model again. The status sensor shows the model being restored. If a download
+fails, the device retries after 30 seconds. Other saved models are downloaded
+when you select them.
 
 The downloader is adapted from Kevin Ahrendt's
 [ESPHome PR #17928](https://github.com/esphome/esphome/pull/17928).

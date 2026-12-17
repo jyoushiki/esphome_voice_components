@@ -23,6 +23,7 @@ namespace {
 constexpr size_t MAX_MANIFEST_BYTES = 8192;
 constexpr size_t MAX_MODEL_BYTES = 256 * 1024;
 constexpr size_t DOWNLOAD_CHUNK_BYTES = 1024;
+constexpr uint32_t NETWORK_READY_CHECK_MS = 1000;
 constexpr uint32_t RESTORE_RETRY_MS = 30000;
 
 std::string model_id(size_t slot) { return "custom_wake_word_" + std::to_string(slot + 1); }
@@ -105,6 +106,7 @@ void RuntimeWakeWords::setup() {
     return;
   }
   this->restore_pending_ = true;
+  this->report_(std::string("Restoring ") + this->catalog_.entries[this->catalog_.selected - 1].name);
   this->set_timeout(0, [this]() { this->retry_restore_(); });
 }
 
@@ -195,7 +197,7 @@ void RuntimeWakeWords::disable_custom() {
 void RuntimeWakeWords::retry_restore_() {
   if (!this->restore_pending_) return;
   if (this->downloading_ || !network::is_connected()) {
-    this->set_timeout("restore", RESTORE_RETRY_MS, [this]() { this->retry_restore_(); });
+    this->set_timeout("restore", NETWORK_READY_CHECK_MS, [this]() { this->retry_restore_(); });
     return;
   }
   const size_t slot = this->catalog_.selected - 1;
