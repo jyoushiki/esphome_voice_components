@@ -2,6 +2,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "esphome/components/http_request/http_request.h"
@@ -37,6 +38,11 @@ class RuntimeWakeWords : public Component {
     std::array<Entry, MAX_MODELS> entries{};
     uint8_t selected{0};
   };
+  struct ModelFingerprint {
+    std::array<uint8_t, 32> sha256{};
+    uint32_t arena{};
+    bool operator==(const ModelFingerprint&) const = default;
+  };
   struct Download;
   struct Model;
 
@@ -53,10 +59,11 @@ class RuntimeWakeWords : public Component {
   text_sensor::TextSensor* status_{nullptr};
   ESPPreferenceObject preference_;
   Catalog catalog_{};
-  std::array<bool, MAX_MODELS> preparation_failed_{};
+  std::array<std::optional<ModelFingerprint>, MAX_MODELS> rejected_models_{};
   uint32_t generation_{0};
   bool downloading_{false};
   bool restore_pending_{false};
+  bool restore_registration_retried_{false};
 };
 
 }  // namespace esphome::runtime_wake_words
